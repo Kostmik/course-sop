@@ -1,0 +1,140 @@
+scalar Date
+scalar DateTime
+
+type Client {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    fullName: String
+    email: String
+    birthDate: Date
+    exchangesCount: Int
+
+    exchanges: [Exchange!]!
+}
+
+type Exchange {
+    id: ID!
+
+    client: Client!
+
+    currencyCode: String!
+    amount: Float!
+    rate: Float
+
+    operationType: OperationType!
+
+    createdAt: DateTime!
+    updatedAt: DateTime
+}
+
+enum OperationType {
+    BUY
+    SELL
+}
+
+type ExchangePage {
+    content: [Exchange!]!
+
+    pageNumber: Int!
+    pageSize: Int!
+
+    totalElements: Int!
+    totalPages: Int!
+
+    last: Boolean!
+}
+
+type Currency {
+    code: String!
+    name: String
+    minorUnit: Int
+    exchangeAllowed: Boolean
+}
+
+type Query {
+
+    clients(
+        page: Int = 0,
+        size: Int = 10
+    ): [Client!]!
+
+    clientById(
+        id: ID!
+    ): Client
+
+    exchanges(
+        clientId: ID,
+        currencyCode: String,
+        operationType: OperationType,
+        page: Int = 0,
+        size: Int = 10
+    ): ExchangePage!
+
+    exchangeById(
+        id: ID!
+    ): Exchange
+
+    currencies: [Currency!]
+
+    currencyByCode(
+        code: String!
+    ): Currency
+}
+
+input ClientInput {
+    firstName: String!
+    lastName: String!
+
+    email: String
+    birthDate: Date
+}
+
+input ExchangeInput {
+
+    clientId: ID!
+
+    currencyCode: String!
+
+    amount: Float!
+
+    operationType: OperationType!
+}
+
+input UpdateExchangeInput {
+
+    currencyCode: String
+
+    amount: Float
+
+    operationType: OperationType
+}
+
+type Mutation {
+
+    createClient(
+        input: ClientInput!
+    ): Client!
+
+    updateClient(
+        id: ID!,
+        input: ClientInput!
+    ): Client!
+
+    deleteClient(
+        id: ID!
+    ): ID!
+
+    createExchange(
+        input: ExchangeInput!
+    ): Exchange!
+
+    updateExchange(
+        id: ID!,
+        input: UpdateExchangeInput!
+    ): Exchange!
+
+    deleteExchange(
+        id: ID!
+    ): ID!
+}
